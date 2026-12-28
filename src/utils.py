@@ -165,6 +165,9 @@ def plot_error_by_position(val_df: pd.DataFrame, pred_x, pred_y, base_pred_x=Non
         "pos": val_df["player_position"].fillna("UNK").values,
         "final_sq": (val_df["x"].values - pred_x) ** 2 + (val_df["y"].values - pred_y) ** 2
     })
+    if base_pred_x is not None and base_pred_y is not None:
+        df_err["base_sq"] = (val_df["x"].values - base_pred_x) ** 2 + (val_df["y"].values - base_pred_y) ** 2
+
     counts = df_err["pos"].value_counts()
     valid_pos = counts[counts >= 200].index
     df_err = df_err[df_err["pos"].isin(valid_pos)]
@@ -172,8 +175,7 @@ def plot_error_by_position(val_df: pd.DataFrame, pred_x, pred_y, base_pred_x=Non
     pos_final = df_err.groupby("pos")["final_sq"].mean().apply(np.sqrt).rename("Proposed Ensemble")
     plot_df = pd.DataFrame(pos_final)
 
-    if base_pred_x is not None and base_pred_y is not None:
-        df_err["base_sq"] = (val_df["x"].values - base_pred_x) ** 2 + (val_df["y"].values - base_pred_y) ** 2
+    if "base_sq" in df_err.columns:
         pos_base = df_err.groupby("pos")["base_sq"].mean().apply(np.sqrt).rename("Baseline (Ridge)")
         plot_df["Baseline (Ridge)"] = pos_base
 
